@@ -7,10 +7,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Download Faust & VST3 SDK
+      - name: Download Latest Faust & VST3 SDK
         shell: pwsh
         run: |
-          Invoke-WebRequest -Uri "https://github.com" -OutFile "faust-installer.exe"
+          $release = Invoke-RestMethod -Uri "https://github.com"
+          $asset = $release.assets | Where-Object { $_.name -like "*win64.exe" } | Select-Object -First 1
+          Write-Host "Downloading $($asset.browser_download_url)"
+          Invoke-WebRequest -Uri $asset.browser_download_url -OutFile "faust-installer.exe"
           Start-Process -FilePath ".\faust-installer.exe" -ArgumentList "/S" -Wait
           git clone --depth 1 --recursive https://github.com C:\vst3sdk
 
