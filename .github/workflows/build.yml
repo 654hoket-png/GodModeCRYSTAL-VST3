@@ -1,0 +1,24 @@
+name: Build Windows VST3
+on: [push]
+
+jobs:
+  build-win64:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Faust and MinGW Windows Cross-Compiler
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y faust mingw-w64 zip
+
+      - name: Compile Windows VST3
+        run: |
+          cp *.dsp plugin.dsp
+          faust2w64vst plugin.dsp || faust2faustvst -w64 plugin.dsp
+
+      - name: Upload Windows VST3
+        uses: actions/upload-artifact@v4
+        with:
+          name: GodMode_MultiFX-Windows-VST3
+          path: "*.vst3"
